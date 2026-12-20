@@ -4,15 +4,20 @@ import SwiftUI
 
 /// The menu bar icon and its popover. The icon is only present while earbuds are
 /// connected (or when there is a problem the user must act on).
-final class StatusItemController {
+final class StatusItemController: NSObject, NSPopoverDelegate {
     private let controller: BudsController
     private let popover = NSPopover()
     private var item: NSStatusItem?
     private var subscriptions = Set<AnyCancellable>()
+    /// Closes the popover on clicks in other apps. `.transient` alone misses them,
+    /// because a menu bar (accessory) app is usually not the active app.
+    private var outsideClickMonitor: Any?
 
     init(controller: BudsController) {
         self.controller = controller
+        super.init()
         popover.behavior = .transient
+        popover.delegate = self
         popover.contentViewController = NSHostingController(rootView: PanelView(controller: controller))
 
         controller.objectWillChange
@@ -51,8 +56,21 @@ final class StatusItemController {
         if popover.isShown {
             popover.performClose(nil)
         } else {
+            NSApp.activate()
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()
+            outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(
+                matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+            ) { [weak self] _ in
+                self?.popover.performClose(nil)
+            }
+        }
+    }
+
+    func popoverDidClose(_ notification: Notification) {
+        if let monitor = outsideClickMonitor {
+            NSEvent.removeMonitor(monitor)
+            outsideClickMonitor = nil
         }
     }
 }
