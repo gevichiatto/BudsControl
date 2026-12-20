@@ -48,6 +48,15 @@ final class BudsController: ObservableObject {
         status.noiseControl = mode
     }
 
+    /// Locks or unlocks the touchpad, keeping the individual gesture settings.
+    func setTouchControlsEnabled(_ enabled: Bool) {
+        guard var controls = status.touchControls else { return }
+        controls.isEnabled = enabled
+        guard channel?.send(.setTouchControls(controls)) == true else { return }
+        // The earbuds do not echo this change, so keep the requested state.
+        status.touchControls = controls
+    }
+
     func reconnect() {
         channel?.close()
         connect()

@@ -95,3 +95,17 @@ struct Callout: View {
         .background(RoundedRectangle(cornerRadius: 8).fill(.orange.opacity(0.12)))
     }
 }
+
+/// A drawn switch for snapshots, which cannot render the AppKit control.
+struct SnapshotSwitch: View {
+    let isOn: Bool
+
+    var body: some View {
+        Capsule()
+            .fill(isOn ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary.opacity(0.15)))
+            .frame(width: 32, height: 18)
+            .overlay(alignment: isOn ? .trailing : .leading) {
+                Circle().fill(.white).shadow(color: .black.opacity(0.2), radius: 1, y: 0.5).padding(2)
+            }
+    }
+}

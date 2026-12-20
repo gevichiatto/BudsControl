@@ -33,6 +33,10 @@ enum L10n {
         "Só um fone no ouvido. Os Buds bloqueiam cancelamento e som ambiente até você ativar “controle de ruído com um fone” no Galaxy Wearable."
     )
 
+    static let touchControls = t("Touch controls", "Controles por toque")
+    static let touchControlsOn = t("Tap and hold gestures work", "Toques e gestos ativados")
+    static let touchControlsOff = t("Touchpad locked", "Touchpad bloqueado")
+
     static let reconnect = t("Reconnect", "Reconectar")
     static let openAtLogin = t("Open at Login", "Abrir ao iniciar sessão")
     static let quit = t("Quit BudsControl", "Sair do BudsControl")

@@ -13,6 +13,7 @@ struct PanelView: View {
             launchAtLogin: controller.launchAtLogin,
             actions: .init(
                 setMode: controller.setNoiseControl,
+                setTouchControls: controller.setTouchControlsEnabled,
                 reconnect: controller.reconnect,
                 setLaunchAtLogin: controller.setLaunchAtLogin
             )
@@ -24,6 +25,7 @@ struct PanelView: View {
 struct PanelContent: View {
     struct Actions {
         var setMode: (NoiseControlMode) -> Void = { _ in }
+        var setTouchControls: (Bool) -> Void = { _ in }
         var reconnect: () -> Void = {}
         var setLaunchAtLogin: (Bool) -> Void = { _ in }
     }
@@ -33,7 +35,7 @@ struct PanelContent: View {
     let status: DeviceStatus
     let launchAtLogin: Bool
     var actions = Actions()
-    /// `ImageRenderer` cannot draw menus; snapshots show a plain gear instead.
+    /// `ImageRenderer` cannot draw menus or switches; snapshots draw stand-ins.
     var isSnapshot = false
 
     var body: some View {
@@ -41,6 +43,7 @@ struct PanelContent: View {
             header
             batteries
             noiseControl
+            touchControls
         }
         .padding(16)
         .frame(width: 300)
@@ -128,5 +131,38 @@ struct PanelContent: View {
                 Callout(text: L10n.oneEarbudWarning)
             }
         }
+    }
+
+    private var touchControls: some View {
+        let isOn = status.touchControls?.isEnabled ?? false
+        let isAvailable = connection == .connected && status.touchControls != nil
+        return HStack(spacing: 10) {
+            Image(systemName: isOn ? "hand.tap.fill" : "hand.raised.slash.fill")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(isOn ? Color.accentColor : .secondary)
+                .frame(width: 28, height: 28)
+                .background(Circle().fill(.primary.opacity(0.07)))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(L10n.touchControls).font(.system(size: 12, weight: .semibold))
+                Text(isOn ? L10n.touchControlsOn : L10n.touchControlsOff)
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            if isSnapshot {
+                SnapshotSwitch(isOn: isOn)
+            } else {
+                Toggle(L10n.touchControls, isOn: Binding(get: { isOn }, set: actions.setTouchControls))
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+                    .labelsHidden()
+                    .disabled(!isAvailable)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.primary.opacity(0.04)))
+        .opacity(isAvailable ? 1 : 0.5)
+        .animation(.easeOut(duration: 0.2), value: isOn)
     }
 }

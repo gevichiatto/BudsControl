@@ -12,6 +12,8 @@ public struct MessageID: RawRepresentable, Hashable, Sendable, CustomStringConve
     public static let noiseControlUpdate = MessageID(rawValue: 0x77)
     /// Request to change the noise control mode.
     public static let setNoiseControl = MessageID(rawValue: 0x78)
+    /// Request to lock or unlock the touchpad and choose which gestures work.
+    public static let setTouchControls = MessageID(rawValue: 0x90)
 
     public var description: String { "0x" + String(rawValue, radix: 16, uppercase: true) }
 }
@@ -58,5 +60,9 @@ public struct Message: Equatable, Sendable {
 public extension Message {
     static func setNoiseControl(_ mode: NoiseControlMode) -> Message {
         Message(id: .setNoiseControl, payload: [mode.rawValue])
+    }
+
+    static func setTouchControls(_ controls: TouchControls) -> Message {
+        Message(id: .setTouchControls, payload: controls.requestPayload)
     }
 }

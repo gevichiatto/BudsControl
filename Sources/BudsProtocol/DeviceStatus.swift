@@ -39,11 +39,13 @@ public struct DeviceStatus: Equatable, Sendable {
     public var noiseControl: NoiseControlMode?
     /// Whether noise control may be used while wearing a single earbud.
     public var noiseControlWithOneEarbud: Bool?
+    public var touchControls: TouchControls?
 
     public init(
         batteryLeft: Int? = nil, batteryRight: Int? = nil, batteryCase: Int? = nil,
         placementLeft: Placement? = nil, placementRight: Placement? = nil,
-        noiseControl: NoiseControlMode? = nil, noiseControlWithOneEarbud: Bool? = nil
+        noiseControl: NoiseControlMode? = nil, noiseControlWithOneEarbud: Bool? = nil,
+        touchControls: TouchControls? = nil
     ) {
         self.batteryLeft = batteryLeft
         self.batteryRight = batteryRight
@@ -52,6 +54,7 @@ public struct DeviceStatus: Equatable, Sendable {
         self.placementRight = placementRight
         self.noiseControl = noiseControl
         self.noiseControlWithOneEarbud = noiseControlWithOneEarbud
+        self.touchControls = touchControls
     }
 
     /// Decodes the messages that carry device state; returns `nil` for anything else.
@@ -67,9 +70,10 @@ public struct DeviceStatus: Equatable, Sendable {
             self.init(placementByte: p[5], left: p[1], right: p[2], case: p[6])
 
         case .extendedStatusUpdate where p.count >= 29:
-            // [2] battery L, [3] battery R, [6] placement, [7] battery case,
-            // [12] noise control mode, [28] noise control with one earbud
+            // [0] revision, [2] battery L, [3] battery R, [6] placement, [7] battery case,
+            // [10] touch controls, [12] noise control mode, [28] noise control with one earbud
             self.init(placementByte: p[6], left: p[2], right: p[3], case: p[7])
+            touchControls = TouchControls(bitmask: p[10], revision: p[0])
             noiseControl = NoiseControlMode(rawValue: p[12])
             noiseControlWithOneEarbud = p[28] == 1
 
@@ -109,7 +113,8 @@ public struct DeviceStatus: Equatable, Sendable {
             placementLeft: update.placementLeft ?? placementLeft,
             placementRight: update.placementRight ?? placementRight,
             noiseControl: update.noiseControl ?? noiseControl,
-            noiseControlWithOneEarbud: update.noiseControlWithOneEarbud ?? noiseControlWithOneEarbud
+            noiseControlWithOneEarbud: update.noiseControlWithOneEarbud ?? noiseControlWithOneEarbud,
+            touchControls: update.touchControls ?? touchControls
         )
     }
 

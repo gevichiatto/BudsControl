@@ -25,6 +25,7 @@ BudsControl speaks the earbuds' own control protocol over Bluetooth and puts tho
 ## Features
 
 - 🎧 **Noise control** — switch between noise canceling, ambient sound and off.
+- 👆 **Touch controls** — lock or unlock the touchpad with a switch; your per-gesture settings are kept.
 - 🔋 **Battery** — left, right and case, with color-coded gauges.
 - 👂 **Placement** — see whether each earbud is in your ear, out, or in the case.
 - ⚡️ **Appears on connect** — the menu bar icon shows up only while the Buds are connected and disappears when they disconnect.
