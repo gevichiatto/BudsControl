@@ -21,6 +21,16 @@ struct ProtocolTests {
                 == [0xFD, 0x04, 0x00, 0x78, 0x02, 0xB2, 0xA1, 0xDD])
     }
 
+    @Test func encodesSetTouchControls() {
+        let locked = TouchControls(isEnabled: false, doubleTap: false, tripleTap: false)
+        #expect(Message.setTouchControls(locked).payload == [0, 1, 0, 0, 1, 1, 1])
+        var oldRevision = locked
+        oldRevision.isEnabled = true
+        oldRevision.supportsCallGestures = false
+        #expect(Message.setTouchControls(oldRevision).payload == [1, 1, 0, 0, 1])
+        #expect(Message.setTouchControls(locked).encoded()[3] == 0x90)
+    }
+
     @Test func encodedMessageRoundTrips() {
         let original = Message(id: .extendedStatusUpdate, payload: Array(0..<40), isResponse: true)
         var decoder = FrameDecoder()
@@ -88,6 +98,17 @@ struct DeviceStatusTests {
         #expect(status.noiseControlWithOneEarbud == false)
     }
 
+    @Test func decodesTouchControls() throws {
+        // The captured byte 0x39 (bit 7 clear) is a locked touchpad that keeps
+        // single tap, touch and hold, and both call gestures configured.
+        let locked = try #require(DeviceStatus(Self.extendedStatus())?.touchControls)
+        #expect(locked == TouchControls(isEnabled: false, doubleTap: false, tripleTap: false))
+
+        var message = Self.extendedStatus()
+        message.payload[10] = 0x39 | 0x80
+        #expect(try #require(DeviceStatus(message)?.touchControls).isEnabled)
+    }
+
     @Test func flagsBlockedNoiseControlWithOneEarbud() throws {
         #expect(try #require(DeviceStatus(Self.extendedStatus(oneEarbud: 0))).isNoiseControlBlocked)
         #expect(try !#require(DeviceStatus(Self.extendedStatus(oneEarbud: 1))).isNoiseControlBlocked)
@@ -116,5 +137,6 @@ struct DeviceStatusTests {
         #expect(merged.noiseControl == .off)
         #expect(merged.batteryLeft == 99)
         #expect(merged.noiseControlWithOneEarbud == false)
+        #expect(merged.touchControls?.isEnabled == false)
     }
 }

@@ -10,7 +10,8 @@ enum PreviewRenderer {
         let sample = DeviceStatus(
             batteryLeft: 82, batteryRight: 24, batteryCase: 58,
             placementLeft: .wearing, placementRight: .wearing,
-            noiseControl: .ambientSound, noiseControlWithOneEarbud: false
+            noiseControl: .ambientSound, noiseControlWithOneEarbud: false,
+            touchControls: TouchControls(isEnabled: false)
         )
         var oneEarbud = sample
         oneEarbud.placementRight = .inCase
